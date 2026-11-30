@@ -34,11 +34,12 @@
   <button data-v="league"><b>📋</b>League</button>
   <button data-v="play"><b>🥏</b>Play</button>
   <button data-v="prize"><b>🏆</b>Prize</button>
+  <button data-v="photo"><b>📷</b>Photo</button>
 </nav>
 <script>
   // Always the real app
   const REAL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
-  const VIEW = { league: '?view=league', play: '', prize: '?view=prize' };
+  const VIEW = { league: '?view=league', play: '', prize: '?view=prize', photo: '?view=checkin&cam=1' };
 
   function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
