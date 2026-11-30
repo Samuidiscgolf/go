@@ -36,13 +36,14 @@
   <button data-v="prize"><b>🏆</b>Prize</button>
   <button data-v="share"><b>📤</b>Share</button>
   <button data-v="tv"><b>📺</b>TV</button>
+  <button data-v="photo"><b>📷</b>Photo</button>
   <button class="mode" id="mode"><b>⚙️</b><span>REAL</span></button>
 </nav>
 <script>
   // The real app – and the TEST app (the test copy of the sheet)
   const REAL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
   const TEST = 'https://script.google.com/macros/s/AKfycbywROVV9TQYbiF0kwp4K-f2L1bmm8QTxmOxJhQx6VnflGjxkFA6atqN8x3ZjUxjgY5X/exec';
-  const VIEW = { league: '?view=league', play: '', prize: '?view=prize', share: '?view=share', tv: '?view=tv' };
+  const VIEW = { league: '?view=league', play: '', prize: '?view=prize', share: '?view=share', tv: '?view=tv', photo: '?view=checkin&cam=1' };
 
   function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
