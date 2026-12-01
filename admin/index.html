@@ -57,7 +57,8 @@
     const key = (test ? 'test-' : 'real-') + v;
     if (!frames[key]) {
       const f = document.createElement('iframe');
-      f.src = (test ? TEST : REAL) + VIEW[v];
+      // TV tab = the phone Live page (check-in cards with phone layout, then the live board)
+      f.src = v === 'tv' ? '/go/live/' + (test ? '?test' : '') : (test ? TEST : REAL) + VIEW[v];
       f.allow = 'fullscreen; web-share; clipboard-write; camera';
       document.getElementById('apps').appendChild(f);
       frames[key] = f;
