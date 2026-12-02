@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://samuidiscgolf.github.io/go/banner-tv.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://samuidiscgolf.github.io/go/tv/">
+<meta property="og:url" content="https://samuidiscgolf.github.io/go/live/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="64x64" href="https://samuidiscgolf.github.io/go/favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://samuidiscgolf.github.io/go/logo-live-192.png">
@@ -29,7 +29,7 @@
 <body>
 <iframe id="app" title="Samui Disc Golf – Live" allow="autoplay; fullscreen"></iframe>
 <script>
-  // The real app's TV view – or the TEST app with ?test at the end of the address
+  // SDG Live – the phone follow view (check-in cards while players check in). The TEST app with ?test at the end
   const REAL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
   const TEST = 'https://script.google.com/macros/s/AKfycbywROVV9TQYbiF0kwp4K-f2L1bmm8QTxmOxJhQx6VnflGjxkFA6atqN8x3ZjUxjgY5X/exec';
   const q = new URLSearchParams(location.search);
@@ -39,8 +39,8 @@
   // Check-in cards while players are being checked in (like the course TV), otherwise the live board
   async function check() {
     try { const st = await (await fetch(APP + '?api=status&t=' + Date.now())).json();
-      setMode(st.checkin && !st.cards && !st.prize ? 'checkin' : 'tv');
-    } catch (e) { if (!mode) setMode('tv'); }
+      setMode(st.checkin && !st.cards && !st.prize ? 'checkin' : 'follow');
+    } catch (e) { if (!mode) setMode('follow'); }
   }
   check(); setInterval(check, 30000);
 </script>
