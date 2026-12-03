@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest?v=1">
 <style>
-  /* Admin v1.1 – one icon for Peter: League · Play · Prize · Share · TV, real or test app */
+  /* Admin v1.2 – one icon for Peter: League · Play · Prize · Share · TV, real or test app; ⚙️ menu with 🔄 Restart TV */
   html, body { margin: 0; height: 100%; overflow: hidden; background: #021a52; font-family: system-ui, sans-serif; }
   .apps { position: absolute; left: 0; right: 0; top: 0; bottom: calc(64px + env(safe-area-inset-bottom)); }
   iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; display: none; }
@@ -26,6 +26,18 @@
   nav .mode { flex: .9; }
   nav .mode span { padding: 3px 8px; border-radius: 999px; background: #1446b8; color: #fff; font-weight: 800; }
   nav .mode.test span { background: #c8102e; }
+  /* ⚙️ menu: real/test switch + 🔄 Restart TV */
+  .menu { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; z-index: 5; }
+  .menu[hidden] { display: none; }
+  .menu .box { width: 100%; background: #021a52; padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
+               display: flex; flex-direction: column; gap: 10px; border-radius: 16px 16px 0 0; }
+  .menu button { border: 0; border-radius: 12px; padding: 16px; font: 800 17px system-ui, sans-serif; background: #1446b8; color: #fff; }
+  .menu button.red { background: #c8102e; }
+  .menu button.grey { background: #33466e; }
+  .toast { position: absolute; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+           background: #fff; color: #021a52; font: 700 15px system-ui, sans-serif; padding: 12px 18px; border-radius: 12px;
+           box-shadow: 0 4px 16px rgba(0,0,0,.4); z-index: 6; max-width: 85%; text-align: center; }
+  .toast[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -39,6 +51,14 @@
   <button data-v="photo"><b>📷</b>Photo</button>
   <button class="mode" id="mode"><b>⚙️</b><span>REAL</span></button>
 </nav>
+<div class="menu" id="menu" hidden>
+  <div class="box">
+    <button class="red" id="mRestart">🔄 Restart TV</button>
+    <button id="mSwitch">Switch to TEST</button>
+    <button class="grey" id="mClose">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
 <script>
   // The real app – and the TEST app (the test copy of the sheet)
   const REAL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
@@ -77,9 +97,48 @@
     }
     show(b.dataset.v);
   });
+  // ⚙️ = menu: 🔄 Restart TV, real/test switch
+  const menu = document.getElementById('menu');
   document.getElementById('mode').onclick = () => {
+    document.getElementById('mSwitch').textContent = test ? 'Switch to the REAL app' : 'Switch to the TEST app';
+    menu.hidden = false;
+  };
+  document.getElementById('mClose').onclick = () => { menu.hidden = true; };
+  menu.onclick = e => { if (e.target === menu) menu.hidden = true; };
+  document.getElementById('mSwitch').onclick = () => {
+    menu.hidden = true;
     if (!confirm(test ? 'Switch to the REAL app?' : 'Switch to the TEST app (test copy of the sheet)?')) return;
     test = !test; set('adminTest', test ? '1' : '0'); show(cur);
+  };
+
+  let toastT = null;
+  function toast(t) {
+    const el = document.getElementById('toast');
+    el.textContent = t; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+
+  // 🔄 Restart TV: the app saves a new number (?api=tvrestart, League PIN); the TV box checks it every minute
+  // and restarts Chromium (and turns the TV on) when it changes. The box only listens to the REAL app.
+  document.getElementById('mRestart').onclick = async () => {
+    menu.hidden = true;
+    if (!confirm(test ? 'Restart TV in the TEST app?\n(the course TV only listens to the REAL app)'
+                      : 'Restart the course TV?\n(within a minute)')) return;
+    let pin = get('adminPin', '');
+    for (let n = 0; n < 3; n++) {
+      if (!pin) {
+        pin = prompt(n ? 'Wrong PIN – League PIN:' : 'League PIN:');
+        if (pin === null) return;
+      }
+      let j;
+      try {
+        const r = await fetch((test ? TEST : REAL) + '?api=tvrestart&pin=' + encodeURIComponent(pin.trim()));
+        j = await r.json();
+      } catch (e) { toast('No answer from the app – is the new version deployed?'); return; }
+      if (j.ok) { set('adminPin', pin.trim()); toast('🔄 The TV restarts within a minute'); return; }
+      pin = ''; set('adminPin', '');
+    }
+    toast('Wrong PIN');
   };
   show(cur);
 </script>
