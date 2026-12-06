@@ -1,0 +1,16 @@
+{
+  "id": "/go/deck/",
+  "name": "Samui Disc Golf – Deck",
+  "short_name": "SDG Deck",
+  "description": "Every player card.",
+  "start_url": "/go/deck/",
+  "scope": "/go/deck/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#021a52",
+  "theme_color": "#021a52",
+  "icons": [
+    { "src": "/go/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/go/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
