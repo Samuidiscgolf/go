@@ -1,0 +1,13 @@
+#!/bin/sh
+# New version check (cron every minute 07-19). When a new version of the Live page (Play/TV/Prize)
+# is published, restart Chromium so the TV shows it. Never during the prize giving – then it tries next minute.
+APP='https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec'
+V=$(curl -sL --max-time 20 "$APP?api=ver" | tr -d '\r\n ')
+echo "$V" | grep -qE '^[A-Za-z0-9+/=]{12}-[A-Za-z0-9+/=]{12}-[A-Za-z0-9+/=]{12}$' || exit 0
+L=${V##*-}
+OLD=$(cat /tmp/tv-ver 2>/dev/null)
+[ "$L" = "$OLD" ] && exit 0
+if [ -z "$OLD" ]; then echo "$L" > /tmp/tv-ver; exit 0; fi
+curl -sL --max-time 20 "$APP?api=status" | grep -q '"prize":true' && exit 0
+echo "$L" > /tmp/tv-ver
+pkill -u tv chromium

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Play now: switch the TV on when a round is started outside the normal TV hours.
+# Runs every minute 07:00-19:59 (cron). Normal schedule: tv-on 11:00, tv-off 19:45.
+APP='https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec'
+TODAY=$(date +%F)
+FLAG=/tmp/tv-play-on-$TODAY
+H=$(date +%H%M)
+[ "$H" -lt 730 ] && exit 0                 # too early
+[ "$H" -ge 1000 ] && exit 0                # 11:00-19:45 the TV is on anyway (after 19:45 it stays off)
+[ -f "$FLAG" ] && exit 0                   # already switched on today
+if curl -sL --max-time 20 "$APP?api=status" | grep -q '"casual":[1-9]'; then
+  /usr/local/bin/tv-on
+  touch "$FLAG"
+fi

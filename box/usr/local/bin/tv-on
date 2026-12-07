@@ -1,0 +1,5 @@
+#!/bin/sh
+cec-ctl -d /dev/cec0 --playback -o SamuiTV >/dev/null
+cec-ctl -d /dev/cec0 --to 0 --image-view-on >/dev/null
+sleep 5
+cec-ctl -d /dev/cec0 --active-source phys-addr=$(cec-ctl -d /dev/cec0 | awk '/Physical Address/{print $4; exit}') >/dev/null

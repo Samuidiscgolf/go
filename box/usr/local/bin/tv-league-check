@@ -1,0 +1,32 @@
+#!/bin/sh
+# League night with live scoring (cron every minute 15:00-19:14 on the nights in crontab).
+# Restarts Chromium once when the cards are drawn (sheet tab → app live board),
+# once when the results are ready, 1st 🧹 tick (live board → sheet tab with payouts and new Hcp),
+# and once when the prize giving starts (sheet tab → app podium). After "End" tv.html goes back by itself.
+# tv.html decides what to show; this script only makes it look again.
+APP='https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec'
+TODAY=$(date +%F)
+H=$(date +%H%M)
+[ "$H" -lt 1500 ] && exit 0
+[ "$H" -ge 1915 ] && exit 0
+[ -f /tmp/tv-back-$TODAY ] && exit 0               # tonight is saved – tv-check-saved has taken over
+grep -q "APP_LEAGUE = true" /home/tv/tv.html || exit 0   # app board switched off in tv.html
+S=$(curl -sL --max-time 20 "$APP?api=status")
+[ -z "$S" ] && exit 0                              # no answer – try again next minute
+if echo "$S" | grep -q '"prize":true'; then        # prize giving on – show the podium once
+  [ -f /tmp/tv-prize-$TODAY ] && exit 0
+  touch /tmp/tv-prize-$TODAY
+  pkill -u tv chromium
+  exit 0
+fi
+rm -f /tmp/tv-prize-$TODAY                         # prize giving over (or not started) – ready for a restart
+if echo "$S" | grep -q '"results":true'; then
+  [ -f /tmp/tv-live-$TODAY ] || exit 0             # live board was never shown – the sheet is already up
+  [ -f /tmp/tv-results-$TODAY ] && exit 0
+  touch /tmp/tv-results-$TODAY
+  pkill -u tv chromium
+elif echo "$S" | grep -q '"cards":true'; then
+  [ -f /tmp/tv-live-$TODAY ] && exit 0
+  touch /tmp/tv-live-$TODAY
+  pkill -u tv chromium
+fi

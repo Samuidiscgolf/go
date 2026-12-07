@@ -1,0 +1,212 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Samui Disc Golf TV</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#074F3F}
+.slide{position:absolute;left:50%;top:50%;overflow:hidden;background:#fff;opacity:0;transition:opacity .8s;
+  box-shadow:0 0 40px rgba(0,0,0,.4);border-radius:6px}
+.slide.on{opacity:1}
+.slide iframe{border:0;transform-origin:0 0;width:1600px;display:block}
+#app{position:absolute;inset:0;overflow:hidden;background:#021a52;opacity:0;transition:opacity .8s;pointer-events:none}
+#app.on{opacity:1}
+#app iframe{position:absolute;left:0;width:100%;border:0}
+#members{position:absolute;inset:0;background:#074F3F;color:#fff;opacity:0;transition:opacity .8s;
+  font-family:Arial,Helvetica,sans-serif;text-align:center;overflow:hidden}
+#members.on{opacity:1}
+#members .head{position:absolute;top:0;left:0;right:0;height:20vh;display:flex;align-items:center;
+  justify-content:center;font-size:8vh;font-weight:900;letter-spacing:.03em;color:#ffd23f}
+#members .view{position:absolute;top:20vh;bottom:0;left:0;right:0;overflow:hidden}
+#members .roll{position:absolute;left:0;right:0;top:0;will-change:transform;backface-visibility:hidden}
+/* fade at the top and bottom: two still layers on top (cheaper for the box than a mask) */
+#members .fade{position:absolute;left:0;right:0;height:11vh;z-index:2;pointer-events:none}
+#members .fade.t{top:0;background:linear-gradient(#074F3F,rgba(7,79,63,0))}
+#members .fade.b{bottom:0;background:linear-gradient(rgba(7,79,63,0),#074F3F)}
+#members .name{font-size:5.5vh;font-weight:700;line-height:8.5vh}
+#members .sub{font-size:5.5vh;font-weight:900;color:#ffd23f;line-height:1.3;padding:9vh 0 2vh;letter-spacing:.03em}
+#members .hands{font-size:12vh;line-height:1.2;margin-top:2vh}
+#members .end{font-size:8vh;font-weight:900;color:#ffd23f;line-height:1.25;padding:10vh 6vw 0}
+</style></head><body>
+<div class="slide" id="a"><iframe></iframe></div>
+<div class="slide" id="b"><iframe></iframe></div>
+<div id="members"><div class="head">THANK YOU TO OUR MEMBERS 🥏</div><div class="view"><div class="roll"></div><div class="fade t"></div><div class="fade b"></div></div></div>
+<div id="app"><iframe allow="autoplay; fullscreen"></iframe></div>
+<script src="saved.js"></script>
+<script>
+// Samui Disc Golf TV v2.2 (2 Dec 2026)
+//  - v2.2: PDGA live board when a PDGA event is on (after league/Play now/check-in, before the slides)
+//  - v2.1: handicap slide uses the new Handicap TV tab (active players in 3 columns, wide)
+//  - v1.8: "Thank you to our members" slide: names roll slowly up, once per round of the slides.
+//          Year members first, then "Monthly members". Names come from the Members TV tab
+//          (A = year, B = month, from the membership sheet). Time follows the number of names.
+//  - v2.0: smoother roll (fade layers instead of a mask, GPU-friendly transform)
+//  - v1.9: names come from members.js, which /usr/local/bin/tv-members (cron, every 10 min) downloads
+//  - v1.7: the app decides, not the weekday. App board from Lock to Save on any night (Glow too):
+//          live board, prize giving and the results page after End. Never the sheet tab, so nothing
+//          shows before the prize giving. Play now rounds use the app too. Slides the rest of the time.
+//          (tv-league-check now does nothing: it needs the old APP_LEAGUE switch, which is gone)
+//  - v1.3: once tonight is saved (or rained off), the slides show tonight's results every other time
+const PUB  = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1l2Qk-Fvv_ARHxdYRPuMNueGHQxFt1b5NE4nMILKuG5o_HcsmoKqIli8Y4wQYeJ9WzGzXVKsdkxIO/';
+const SAVED_URL = PUB + 'pub?gid=699935203&single=true&output=csv&range=T1';   // Post!T1 = date of last saved night
+// Scoring app (TEST sheet for now - change this line when the app moves to the real sheet)
+const APP_URL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
+const BAR = 44;             // px of Google's grey bar to hide above the screen (raise if it still shows)
+const TABS = {
+  tonight:  { gid: 600,        w: 610, h: 820 },
+  post:     { gid: 699935203,  w: 570, h: 800 },
+  ace:      { gid: 955,        w: 800, h: 560 },
+  handicap: { gid: 2028,       w: 940, h: 540 },   // Handicap TV tab (3 columns, made for the TV)
+  records:  { gid: 507,        w: 780, h: 570 },
+  most:     { gid: 743242745,  w: 420, h: 450 }
+};
+const NIGHT = { 1: 501, 3: 502, 5: 11872721 };      // Mon Doubles, Wed Cali, Fri Singles (slides only)
+const SECONDS = 20;
+// Members slide
+const MEMBERS_URL = PUB + 'pub?gid=2027&single=true&output=csv&range=A2:B300';   // Members TV!A2:B (A year, B month)
+const NAME_SECONDS = 1.3;   // time per name while rolling
+const END_HOLD = 6;         // seconds the closing line stays before the next slide
+
+function today() {
+  const n = new Date();
+  return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+}
+let savedDay = window.SAVED_DAY || '';
+function isSaved() { return savedDay === today(); }
+async function checkSaved() {
+  try {
+    const r = await fetch(SAVED_URL + '&t=' + Date.now());
+    const v = (await r.text()).replace(/["\r\n]/g, '').trim();
+    if (v === today()) savedDay = v;
+  } catch (e) { }
+}
+
+// What the app says: cards = a night (or Glow) is locked, prize = prize giving on, casual = Play now rounds
+let play = { casual: 0, cards: false, prize: false };
+async function checkPlay() {
+  try {
+    const r = await fetch(APP_URL + '?api=status&t=' + Date.now());
+    play = await r.json();
+  } catch (e) { }                                    // no answer = keep the last known state
+}
+let appOn = '';
+function setApp(on) {
+  if (on === appOn) return;
+  appOn = on;
+  const box = document.getElementById('app'), f = box.querySelector('iframe');
+  if (on) {
+    f.style.top = (-BAR) + 'px';
+    f.style.height = 'calc(100% + ' + BAR + 'px)';
+    f.src = APP_URL + '?view=' + on + '&t=' + Date.now();
+    f.onload = () => { if (appOn) box.classList.add('on'); };
+  } else {
+    f.onload = null;
+    box.classList.remove('on');
+    setTimeout(() => { if (!appOn) f.src = 'about:blank'; }, 900);
+  }
+}
+
+function playlist() {
+  const d = new Date().getDay();
+  const rest = ['post', 'ace', 'handicap', 'records', 'most'];
+  if (!NIGHT[d]) return ['members'].concat(rest);
+  const extra = isSaved() ? 'post' : 'tonight';
+  const out = ['members'];
+  (isSaved() ? ['ace', 'handicap', 'records', 'most'] : rest).forEach(t => out.push(extra, t));
+  return out;
+}
+
+// Members slide: returns how many seconds it needs, or 0 if there are no names (then it is skipped)
+const membersBox = document.getElementById('members');
+async function showMembers() {
+  const year = [], month = [];
+  try {
+    // members.js is written by the box every 10 min (tv-members: curl of Members TV) - read it fresh
+    await new Promise(done => {
+      const sc = document.createElement('script');
+      sc.src = 'members.js?t=' + Date.now();
+      sc.onload = sc.onerror = () => { sc.remove(); done(); };
+      document.head.appendChild(sc);
+    });
+    let csv = window.MEMBERS_CSV || '';
+    if (!csv) { const r = await fetch(MEMBERS_URL + '&t=' + Date.now()); csv = await r.text(); }
+    csv.split(/\r?\n/).forEach(line => {
+      // one CSV line = "year name","month name" (either can be empty)
+      const cells = [];
+      line.replace(/"((?:[^"]|"")*)"|([^,]*)/g, (m, q, p, at) => {
+        if (m !== '' || at === 0 || line.charAt(at - 1) === ',') cells.push((q !== undefined ? q.replace(/""/g, '"') : p).trim());
+        return m;
+      });
+      const ok = n => n && n.charAt(0) !== '#';
+      if (ok(cells[0])) year.push(cells[0]);
+      if (ok(cells[1])) month.push(cells[1]);
+    });
+  } catch (e) { }
+  if (!year.length && !month.length) return 0;
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const list = a => a.map(n => '<div class="name">' + esc(n) + '</div>').join('');
+  const roll = membersBox.querySelector('.roll'), view = membersBox.querySelector('.view');
+  roll.style.transition = 'none';
+  roll.innerHTML = list(year) +
+    (month.length ? '<div class="sub">Monthly members</div>' + list(month) : '') +
+    '<div class="end">❤️ You keep Samui Disc Golf alive ❤️<div class="hands">🙏</div></div>';
+  const vh = view.clientHeight, end = roll.querySelector('.end'), line = roll.querySelector('.name').offsetHeight;
+  const start = vh;                                                   // first name just below the screen
+  const stop = vh / 2 - (end.offsetTop + end.offsetHeight / 2);       // closing line in the middle
+  const roll_s = (start - stop) / (line / NAME_SECONDS);
+  roll.style.transform = 'translate3d(0,' + start + 'px,0)';
+  void roll.offsetHeight;                                             // let the start position take effect
+  membersBox.classList.add('on');
+  setTimeout(() => {
+    roll.style.transition = 'transform ' + roll_s + 's linear';
+    roll.style.transform = 'translate3d(0,' + stop + 'px,0)';
+  }, 900);
+  return 0.9 + roll_s + END_HOLD;
+}
+let i = 0, front = document.getElementById('a'), back = document.getElementById('b');
+function show(el, t) {
+  const s = Math.min(innerWidth * 0.96 / t.w, innerHeight * 0.96 / t.h);
+  el.style.width = (t.w * s) + 'px';
+  el.style.height = (t.h * s) + 'px';
+  el.style.marginLeft = (-t.w * s / 2) + 'px';
+  el.style.marginTop = (-t.h * s / 2) + 'px';
+  const f = el.querySelector('iframe');
+  f.style.height = (t.h + 40) + 'px';
+  f.style.transform = 'scale(' + s + ')';
+  return f;
+}
+// Shows the next thing and returns how many seconds it stays
+async function next() {
+  // The app: prize giving, a locked night / Glow (Lock -> Save), or a Play now round
+  if (play.prize || play.cards || play.casual > 0) { membersBox.classList.remove('on'); setApp('tv'); return SECONDS; }
+  if (play.checkin) { membersBox.classList.remove('on'); setApp('checkin'); return SECONDS; }   // check-in cards (players listed, not locked)
+  if (play.pdga) { membersBox.classList.remove('on'); setApp('pdga'); return SECONDS; }         // a PDGA event is on (the PDGA tab in the sheet)
+  setApp('');
+  const list = playlist();
+  let name = list[i % list.length];
+  i++;
+  if (name === 'members') {
+    const sec = await showMembers();
+    if (sec) return sec;
+    name = list[i % list.length];                     // no names: go straight to the next slide
+    i++;
+  }
+  const t = TABS[name];
+  const f = show(back, t);
+  f.onload = () => {
+    back.classList.add('on'); front.classList.remove('on'); membersBox.classList.remove('on');
+    [front, back] = [back, front];
+  };
+  f.src = PUB + 'pubhtml?gid=' + t.gid + '&single=true&widget=false&headers=false&chrome=false&t=' + Date.now();
+  return SECONDS;
+}
+async function loop() {
+  let sec = SECONDS;
+  try { sec = await next(); } catch (e) { }
+  setTimeout(loop, sec * 1000);
+}
+(async () => {
+  if (!isSaved()) await checkSaved();
+  await checkPlay();
+  loop();
+  setInterval(checkSaved, 60 * 1000);
+  setInterval(checkPlay, 30 * 1000);
+})();
+</script></body></html>

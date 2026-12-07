@@ -1,0 +1,12 @@
+#!/bin/sh
+# During league: when tonight is saved (or rained off), go back to the slides (once per day)
+TODAY=$(date +%F)
+FLAG=/tmp/tv-back-$TODAY
+[ -f "$FLAG" ] && exit 0
+V=$(curl -sL "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1l2Qk-Fvv_ARHxdYRPuMNueGHQxFt1b5NE4nMILKuG5o_HcsmoKqIli8Y4wQYeJ9WzGzXVKsdkxIO/pub?gid=699935203&single=true&output=csv&range=T1&t=$(date +%s)" | tr -d '"\r\n ')
+if [ "$V" = "$TODAY" ]; then
+  echo "window.SAVED_DAY='$TODAY';" > /home/tv/saved.js
+  chown tv:tv /home/tv/saved.js
+  touch "$FLAG"
+  pkill -u tv chromium
+fi

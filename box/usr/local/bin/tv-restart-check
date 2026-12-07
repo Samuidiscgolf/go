@@ -1,0 +1,10 @@
+#!/bin/sh
+URL='https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec?api=status'
+NEW=$(curl -sL --max-time 25 "$URL" | grep -o '"tvRestart":[0-9]*' | cut -d: -f2)
+[ -z "$NEW" ] && exit 0
+OLD=$(cat /var/lib/tv-restart 2>/dev/null)
+echo "$NEW" > /var/lib/tv-restart
+[ -z "$OLD" ] && exit 0
+[ "$NEW" = "$OLD" ] && exit 0
+/usr/local/bin/tv-on
+pkill -u tv chromium

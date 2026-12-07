@@ -1,0 +1,10 @@
+#!/bin/sh
+# Members slide: download the member names (Members TV tab) for tv.html -> /home/tv/members.js
+URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1l2Qk-Fvv_ARHxdYRPuMNueGHQxFt1b5NE4nMILKuG5o_HcsmoKqIli8Y4wQYeJ9WzGzXVKsdkxIO/pub?gid=2027&single=true&output=csv&range=A2:B300'
+TMP=/tmp/members.csv
+curl -sL "$URL&t=$(date +%s)" -o "$TMP" || exit 0
+[ -s "$TMP" ] || exit 0
+grep -qi '<html' "$TMP" && exit 0          # an error page, keep the old list
+{ printf 'window.MEMBERS_CSV = `'; sed 's/\\/\\\\/g; s/`/\\`/g; s/\r$//' "$TMP"; printf '`;\n'; } > /home/tv/members.js.tmp
+mv /home/tv/members.js.tmp /home/tv/members.js
+chown tv:tv /home/tv/members.js
