@@ -20,6 +20,6 @@ The paths below `box/` are the real paths on the box.
 | `home/tv/.xinitrc` | Screen settings, openbox, then Chromium in kiosk mode on tv.html – started again 3 s after it closes (that is why `pkill chromium` = restart) |
 
 **Start-up chain:** power on → autologin `tv` (getty override) → `.bash_profile` → `startx` → `.xinitrc` → Chromium kiosk → `tv.html`.
-Packages used: xorg, openbox, unclutter, chromium, cec-utils (tv-on / tv-off), curl.
+Packages used: xorg, openbox, unclutter, chromium, v4l-utils (cec-ctl, for tv-on / tv-off), curl.
 
 To refresh this backup: on the box `crontab -l > /root/crontab.txt; tar czf /tmp/tvbox.tgz /home/tv/tv.html /home/tv/.xinitrc /home/tv/.bash_profile /usr/local/bin/tv-* /root/crontab.txt /etc/chromium /etc/systemd/system/getty@tty1.service.d`, copy it off with scp and replace the files here.
