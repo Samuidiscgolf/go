@@ -15,5 +15,11 @@ The paths below `box/` are the real paths on the box.
 | `usr/local/bin/tv-ver-check` | New app version → restart Chromium |
 | `usr/local/bin/tv-restart-check` | 🔄 Restart TV button in SDG Admin |
 | `etc/chromium/...` | Chromium kiosk settings (DevTools blocked) |
+| `etc/systemd/system/getty@tty1.service.d/override.conf` | Logs user **tv** in by itself on tty1 |
+| `home/tv/.bash_profile` | On tty1: starts X (`startx`) |
+| `home/tv/.xinitrc` | Screen settings, openbox, then Chromium in kiosk mode on tv.html – started again 3 s after it closes (that is why `pkill chromium` = restart) |
 
-To refresh this backup: on the box `crontab -l > /root/crontab.txt; tar czf /tmp/tvbox.tgz /home/tv/tv.html /usr/local/bin/tv-* /root/crontab.txt /etc/chromium`, copy it off with scp and replace the files here.
+**Start-up chain:** power on → autologin `tv` (getty override) → `.bash_profile` → `startx` → `.xinitrc` → Chromium kiosk → `tv.html`.
+Packages used: xorg, openbox, unclutter, chromium, cec-utils (tv-on / tv-off), curl.
+
+To refresh this backup: on the box `crontab -l > /root/crontab.txt; tar czf /tmp/tvbox.tgz /home/tv/tv.html /home/tv/.xinitrc /home/tv/.bash_profile /usr/local/bin/tv-* /root/crontab.txt /etc/chromium /etc/systemd/system/getty@tty1.service.d`, copy it off with scp and replace the files here.
