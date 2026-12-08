@@ -49,5 +49,5 @@
     });
   });
 </script>
-</body>
+<script>/* ↩ Back guard: the first back (Android back button / iPhone swipe) stays on the page and shows a note – a second back within 3 s leaves */(function () { history.pushState({ sdg: 1 }, ''); let t = 0; const n = document.createElement('div'); n.textContent = 'Press back again to leave'; n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#021a52;color:#fff;font:700 16px system-ui,sans-serif;padding:12px 18px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none'; document.body.appendChild(n); window.addEventListener('popstate', () => { if (Date.now() - t < 3000) { history.back(); return; } t = Date.now(); history.pushState({ sdg: 1 }, ''); n.style.display = 'block'; setTimeout(() => { n.style.display = 'none'; }, 3000); }); })();</script></body>
 </html>
