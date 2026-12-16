@@ -154,7 +154,8 @@
   async function check() {
     try { st = await (await fetch(APP + '?api=status&t=' + Date.now())).json(); } catch (e) { st = {}; }
     if (st.prize) league = 'done';
-    else if (st.cards) league = (st.locked === false) ? 'cards' : 'ready';
+    else if (st.cards) league = 'ready';         // cards locked (🔒)
+    else if (st.drawn) league = 'cards';         // Make cards done, not locked yet
     else if (st.checkin) league = 'checkin';
     else league = 'off';
     paint();
