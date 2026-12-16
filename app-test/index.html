@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SDG Club TEST</title>
+<meta name="description" content="Samui Disc Golf – league, player cards and live.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Samui Disc Golf">
+<meta property="og:title" content="Samui Disc Golf – SDG Club">
+<meta property="og:description" content="League, player cards and live – all in one app.">
+<meta property="og:image" content="https://samuidiscgolf.github.io/go/banner-tv.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://samuidiscgolf.github.io/go/app-test/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="64x64" href="https://samuidiscgolf.github.io/go/favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://samuidiscgolf.github.io/go/logo-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://samuidiscgolf.github.io/go/logo-512.png">
+<link rel="apple-touch-icon" href="https://samuidiscgolf.github.io/go/logo-192.png">
+<meta name="apple-mobile-web-app-title" content="SDG Club">
+<meta name="theme-color" content="#ef9f27">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root { --bg:#021a52; --card:#0a2a72; --line:#1c3f8f; --text:#fff; --muted:#a9badf;
+          --red:#c8102e; --amber:#ef9f27; --green:#2fbf71; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+               font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* ---------- Menu ---------- */
+  #menu { min-height:100%; max-width:480px; margin:0 auto; display:flex; flex-direction:column;
+          padding:calc(26px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)); }
+  .head { text-align:center; margin-bottom:24px; }
+  .head img { width:92px; height:92px; border-radius:50%; display:block; margin:0 auto 12px; }
+  .head h1 { margin:0; font-size:24px; font-weight:800; }
+  .head p { margin:4px 0 0; color:var(--muted); font-size:14px; }
+  .test { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:999px;
+          background:var(--amber); color:#2a1d00; font-size:12px; font-weight:800; }
+
+  .tile { display:flex; align-items:center; gap:16px; background:var(--card); border:2px solid var(--line);
+          border-radius:18px; padding:18px; margin-bottom:14px; cursor:pointer; transition:transform .08s; }
+  .tile:active { transform:scale(.98); }
+  .ic { width:58px; height:58px; border-radius:14px; background:#021a52; display:flex;
+        align-items:center; justify-content:center; font-size:30px; flex-shrink:0; }
+  .tx { flex:1; min-width:0; }
+  .tx b { display:block; font-size:20px; font-weight:800; }
+  .tx span { display:block; font-size:14px; color:var(--muted); margin-top:3px; }
+  .chev { color:var(--muted); font-size:24px; }
+  .badge { font-size:11px; font-weight:800; padding:4px 9px; border-radius:7px; white-space:nowrap; display:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .pulse { animation:pulse 1.4s infinite; }
+  .st-checkin, .st-cards { border-color:var(--amber); }
+  .st-ready { border-color:var(--green); }
+  .st-done { border-color:#5b8def; }
+  .live-on { border-color:var(--red); }
+  .foot { margin-top:auto; padding-top:16px; text-align:center; color:var(--muted); font-size:13px; }
+
+  /* ---------- Apps ---------- */
+  .view { position:fixed; inset:0; display:none; background:var(--bg); }
+  .view.on { display:block; }
+  .view iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #homeBtn { position:fixed; z-index:50; display:none; left:8px; bottom:calc(10px + env(safe-area-inset-bottom));
+             background:rgba(2,26,82,.92); color:#fff; border:1px solid #3a5cae; border-radius:22px;
+             padding:8px 14px; font:800 14px system-ui, sans-serif; cursor:pointer;
+             box-shadow:0 3px 10px rgba(0,0,0,.35); }
+  #homeBtn.on { display:block; }
+
+  /* ---------- Info page ---------- */
+  .info { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;
+          padding:30px; text-align:center; }
+  .info .big { font-size:64px; margin-bottom:14px; }
+  .info h2 { margin:0 0 10px; font-size:23px; }
+  .info p { margin:0; color:var(--muted); font-size:16px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <div class="head">
+    <img src="https://samuidiscgolf.github.io/go/logo-192.png" alt="Samui Disc Golf">
+    <h1>Welcome to the club</h1>
+    <p>Samui Disc Golf · Mae Nam</p>
+    <span class="test">TEST</span>
+  </div>
+
+  <div class="tile" id="tLeague" data-go="league">
+    <div class="ic">🥏</div>
+    <div class="tx"><b>League</b><span id="leagueSub">…</span></div>
+    <span class="badge" id="leagueBadge"></span>
+    <span class="chev" id="leagueChev">›</span>
+  </div>
+
+  <div class="tile" id="tDeck" data-go="deck">
+    <div class="ic">🃏</div>
+    <div class="tx"><b>Deck</b><span>Player cards and practice rounds</span></div>
+    <span class="chev">›</span>
+  </div>
+
+  <div class="tile" id="tLive" data-go="live">
+    <div class="ic">📡</div>
+    <div class="tx"><b>Watch live</b><span id="liveSub">Follow the league</span></div>
+    <span class="badge pulse" id="liveBadge" style="background:var(--red);color:#fff">LIVE NOW</span>
+    <span class="chev" id="liveChev">›</span>
+  </div>
+
+  <div class="foot">Mon doubles · Wed Cali · Fri league</div>
+</div>
+
+<button id="homeBtn">⌂ Menu</button>
+<div class="view" id="v-play"></div>
+<div class="view" id="v-checkin"></div>
+<div class="view" id="v-deck"></div>
+<div class="view" id="v-live"></div>
+<div class="view" id="v-info"><div class="info" id="infoBox"></div></div>
+
+<script>
+  // SDG Club – one app for the players: League, Deck and Live. The TEST version (test copy of the sheet)
+  const REAL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
+  const TEST = 'https://script.google.com/macros/s/AKfycbywROVV9TQYbiF0kwp4K-f2L1bmm8QTxmOxJhQx6VnflGjxkFA6atqN8x3ZjUxjgY5X/exec';
+  const APP = TEST;
+  const URLS = {
+    play:    APP + '?club=1',            // league scoring (club=1: later used to hide Play now)
+    checkin: APP + '?view=checkin',      // check-in cards while players check in
+    deck:    APP + '?view=deck',
+    live:    APP + '?view=follow'
+  };
+  const NIGHTS = { 1: 'Monday doubles', 3: 'Wednesday Cali', 5: 'Friday league' };
+  const TEE = '15:30', END_MIN = 19 * 60 + 30;
+
+  const $ = id => document.getElementById(id);
+  const frames = {};
+  let st = {}, league = 'off', current = '';
+
+  // ---------- time in Thailand ----------
+  function bkk() {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short',
+      hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const g = t => p.find(x => x.type === t).value;
+    return { day: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')), min: +g('hour') * 60 + +g('minute') };
+  }
+  function nextLeague() {
+    const n = bkk(), names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    for (let i = 0; i < 8; i++) {
+      const d = (n.day + i) % 7;
+      if (NIGHTS[d] && !(i === 0 && n.min >= END_MIN))
+        return (i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : names[d]) + ' ' + TEE + ' · ' + NIGHTS[d].split(' ')[1];
+    }
+    return '';
+  }
+
+  // ---------- league state from the sheet (same status check as go/live) ----------
+  async function check() {
+    try { st = await (await fetch(APP + '?api=status&t=' + Date.now())).json(); } catch (e) { st = {}; }
+    if (st.prize) league = 'done';
+    else if (st.cards) league = 'ready';         // cards locked (🔒)
+    else if (st.drawn) league = 'cards';         // Make cards done, not locked yet
+    else if (st.checkin) league = 'checkin';
+    else league = 'off';
+    paint();
+  }
+
+  function badge(el, text, bg, fg, pulse) {
+    el.textContent = text; el.style.background = bg; el.style.color = fg;
+    el.style.display = text ? 'inline-block' : 'none'; el.classList.toggle('pulse', !!pulse);
+  }
+
+  function paint() {
+    const t = $('tLeague'), sub = $('leagueSub'), b = $('leagueBadge');
+    t.className = 'tile st-' + league;
+    badge(b, '');
+    const n = st.players || st.checkedIn || st.count;
+    if (league === 'off')     sub.textContent = 'Next: ' + nextLeague();
+    if (league === 'checkin') { sub.textContent = 'Check-in open' + (n ? ' · ' + n + ' players' : '') + ' – see who\'s in';
+                                badge(b, 'CHECK-IN', 'var(--amber)', '#2a1d00'); }
+    if (league === 'cards')   { sub.textContent = 'Cards coming up soon – stay close';
+                                badge(b, 'SOON', 'var(--amber)', '#2a1d00', true); }
+    if (league === 'ready')   { sub.textContent = 'Your card is ready – tap to score';
+                                badge(b, 'GO', 'var(--green)', '#03240f', true); }
+    if (league === 'done')    sub.textContent = 'See tonight\'s results';
+    $('leagueChev').style.display = b.style.display === 'none' ? '' : 'none';
+
+    const on = league === 'ready';
+    $('tLive').className = 'tile' + (on ? ' live-on' : '');
+    $('liveBadge').style.display = on ? 'inline-block' : 'none';
+    $('liveChev').style.display = on ? 'none' : '';
+    $('liveSub').textContent = on ? 'The league is on' : league === 'done' ? 'Tonight\'s results' : 'Follow the league';
+  }
+
+  // ---------- open / close ----------
+  function frame(name, src) {
+    if (!frames[name]) {
+      const f = document.createElement('iframe');
+      f.src = src || URLS[name];
+      f.allow = 'fullscreen; web-share; clipboard-write; camera; autoplay';
+      $('v-' + name).appendChild(f);
+      frames[name] = f;
+    } else if (src) frames[name].src = src;
+  }
+  function show(name) {
+    current = name;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
+    $('menu').style.display = 'none';
+    $('homeBtn').classList.add('on');
+  }
+  function info(icon, title, text) {
+    $('infoBox').innerHTML = '<div class="big">' + icon + '</div><h2>' + title + '</h2><p>' + text + '</p>';
+    show('info');
+  }
+
+  function open(name, fromHistory) {
+    if (!fromHistory) history.pushState({ v: name }, '', '#' + name);
+    if (name === 'deck') { frame('deck'); return show('deck'); }
+    if (name === 'live') { frame('live'); return show('live'); }
+    if (name === 'league') {
+      if (league === 'checkin') { frame('checkin'); return show('checkin'); }
+      if (league === 'cards')   return info('🃏', 'Cards coming up soon', 'The cards are being made.<br>Stay close – tap League again when they\'re locked.');
+      if (league === 'ready')   { frame('play'); return show('play'); }
+      if (league === 'done')    { frame('live'); return show('live'); }
+      return info('🗓️', 'No league right now', 'Next league: ' + nextLeague() + '<br><br>Want to play today?<br>Use <b>Deck</b> for a practice round.');
+    }
+  }
+  function home(fromHistory) {
+    if (!fromHistory && location.hash) history.pushState(null, '', location.pathname);
+    current = '';
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+    $('homeBtn').classList.remove('on');
+    $('menu').style.display = '';
+    check();
+  }
+
+  document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => open(el.dataset.go));
+  $('homeBtn').onclick = () => home();
+  window.addEventListener('popstate', () => {
+    const h = location.hash.slice(1);
+    if (h) open(h, true); else home(true);
+  });
+
+  // 🥏 A practice round started in the Deck opens Play inside the Deck, and "Back to the Deck" comes back (same as go/deck)
+  window.addEventListener('message', e => {
+    if (!e.data) return;
+    if (e.data.sdgPlay) frame('deck', APP + '?round=' + encodeURIComponent(e.data.sdgPlay) + '&deck=1');
+    if (e.data.sdgDeck) frame('deck', URLS.deck);
+  });
+  // 🔄 The app inside asks to be reloaded (a new version was published) – reload just that frame
+  window.addEventListener('message', e => {
+    if (!e.data || !e.data.sdgReload) return;
+    document.querySelectorAll('iframe').forEach(f => {
+      let w = e.source;
+      for (let i = 0; i < 4 && w && w !== window; i++) {
+        if (w === f.contentWindow) { f.src = f.src; return; }
+        try { w = w.parent; } catch (x) { return; }
+      }
+    });
+  });
+
+  // ---------- start ----------
+  check().then(() => {
+    const h = location.hash.slice(1);
+    if (['league', 'deck', 'live'].includes(h)) open(h, true);   // direct links skip the menu
+  });
+  setInterval(() => {
+    check().then(() => {
+      // League open in check-in mode and the cards get locked → switch to the scorecard by itself
+      if (current === 'checkin' && league === 'ready') { frame('play'); show('play'); }
+      if (current === 'info' && league === 'ready') { frame('play'); show('play'); }
+    });
+  }, 30000);
+</script>
+</body>
+</html>
