@@ -34,12 +34,17 @@
   const TEST = 'https://script.google.com/macros/s/AKfycbywROVV9TQYbiF0kwp4K-f2L1bmm8QTxmOxJhQx6VnflGjxkFA6atqN8x3ZjUxjgY5X/exec';
   const q = new URLSearchParams(location.search);
   const APP = (TEST), frame = document.getElementById('app');
-  frame.src = APP + '?view=deck';
+  // 📱 The phone id lives here in the app (iPhone Safari can wipe it inside the Google frame) and goes in as &dev=
+  const devGet = () => { try { return localStorage.getItem('sdgDevice') || ''; } catch (e) { return ''; } };
+  const devQ = () => devGet() ? '&dev=' + encodeURIComponent(devGet()) : '';
+  frame.src = APP + '?view=deck' + devQ();
   // 🥏 A practice round started in the Deck opens Play inside this app, and Play's "Back to the Deck" comes back
   window.addEventListener('message', e => {
     if (!e.data) return;
     if (e.data.sdgPlay) frame.src = APP + '?round=' + encodeURIComponent(e.data.sdgPlay) + '&deck=1';
-    if (e.data.sdgDeck) frame.src = APP + '?view=deck';
+    if (e.data.sdgDeck) frame.src = APP + '?view=deck' + devQ();
+    // 📱 The Deck sends its phone id the first time – keep it here for next time
+    if (typeof e.data.sdgDevice === 'string' && /^k[a-z0-9]{6,40}$/.test(e.data.sdgDevice) && !devGet()) { try { localStorage.setItem('sdgDevice', e.data.sdgDevice); } catch (x) {} }
   });
 </script>
 <script>

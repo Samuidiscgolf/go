@@ -120,10 +120,13 @@
   const REAL = 'https://script.google.com/macros/s/AKfycbyyEfrl2q0m-cO5RPbd9NgkKTF1zK56s_SxOWNBmvfNo3lt2Ds5Px7HHTHBSJcNp84LvQ/exec';
   const TEST = 'https://script.google.com/macros/s/AKfycbywROVV9TQYbiF0kwp4K-f2L1bmm8QTxmOxJhQx6VnflGjxkFA6atqN8x3ZjUxjgY5X/exec';
   const APP = TEST;
+  // 📱 The phone id lives here in the app (iPhone Safari can wipe it inside the Google frame) – shared with go/deck-test (same site)
+  const devGet = () => { try { return localStorage.getItem('sdgDevice') || ''; } catch (e) { return ''; } };
+  const devQ = () => devGet() ? '&dev=' + encodeURIComponent(devGet()) : '';
   const URLS = {
     play:    APP + '?club=1',            // league scoring (club=1: later used to hide Play now)
     checkin: APP + '?view=checkin',      // check-in cards while players check in
-    deck:    APP + '?view=deck',
+    deck:    APP + '?view=deck' + devQ(),   // 📱 &dev= = the phone id kept here in the app
     live:    APP + '?view=follow'
   };
   const NIGHTS = { 1: 'Monday doubles', 3: 'Wednesday Cali', 5: 'Friday league' };
@@ -241,7 +244,9 @@
   window.addEventListener('message', e => {
     if (!e.data) return;
     if (e.data.sdgPlay) frame('deck', APP + '?round=' + encodeURIComponent(e.data.sdgPlay) + '&deck=1');
-    if (e.data.sdgDeck) frame('deck', URLS.deck);
+    if (e.data.sdgDeck) frame('deck', APP + '?view=deck' + devQ());
+    // 📱 The Deck sends its phone id the first time – keep it here for next time
+    if (typeof e.data.sdgDevice === 'string' && /^k[a-z0-9]{6,40}$/.test(e.data.sdgDevice) && !devGet()) { try { localStorage.setItem('sdgDevice', e.data.sdgDevice); } catch (x) {} }
   });
   // 🔄 The app inside asks to be reloaded (a new version was published) – reload just that frame
   window.addEventListener('message', e => {
