@@ -59,7 +59,7 @@ const S=[
 ['8','Peter Fritschi',all3,'lake'],['9','Stephen Harrison','Tee sign','zen'],['9','Bonnie Jansawang','Large hole number'],
 ['10','Disc Baron',all3,'db'],['11','Viimsi Disc Golf Club','Basket wrap','viimsi'],['11','VIP Lee','Large hole number','lee',{c:'#414042'}]];
 const logo=([h,n,w,i,o={}])=>o.m?'<div class="logo mensa"><span>Sexy!</span><span>Hallelujah!</span><span>Scheisse!</span></div>':
- i?`<div class="logo${o.f?' full':''}" style="--c:${o.c||'#fff'}"><img src="${i}.jpg" alt=""></div>`:`<div class="logo txt"><div class="n">${n}</div></div>`;
+ i?`<div class="logo${o.f?' full':''}" style="--c:${o.c||'#fff'}"><img src="${i}.jpg?v=2" alt=""></div>`:`<div class="logo txt"><div class="n">${n}</div></div>`;
 const tv=document.getElementById('tv'),$=i=>document.getElementById(i);
 tv.innerHTML=`<section class="s all"><div class="h"><img src="pork.png" alt="Jurassic Pork, Samui Swine Classic XIV"><h1>Thank you!</h1><p>To everyone who supports<br>Swine and our course</p></div>
 <div class="grid">${S.map(s=>`<div class="c">${logo(s)}<b>${s[3]||s[4]?s[1]+'<br>':''}Hole ${s[0]}</b></div>`).join('')}<div class="c"><div class="logo" style="--c:#000"><img src="fl.jpg" alt=""></div><b>First Light DGA<br>Roof</b></div></div></section>`+
