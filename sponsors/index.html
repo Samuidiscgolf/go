@@ -14,10 +14,10 @@ body{margin:0;background:#0b1a12;color:#f6ecd2;font:500 16px/1.5 Archivo,Arial,s
 h1,h2,p{margin:0}h1,h2,.n{font-weight:900;line-height:1.02}
 .one .panel{position:absolute;inset:44px 60px;border-radius:34px;display:grid;grid-template-columns:690px 1fr;gap:56px;padding:56px 60px;align-items:center}
 .left{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;justify-content:space-between}
-.badge{width:330px;height:330px;background:url(badge.png) center/100%;display:grid;place-items:center;font-weight:900;font-size:150px;color:#1b2a86;line-height:1}
-.badge.two{font-size:104px}
+.badge{width:380px;display:block}
+.hole{font-size:66px;font-weight:900;line-height:1.1;color:#f3cd77;margin:0 0 14px}
 .ty{font-size:42px;font-weight:700;color:#f6ecd2}
-h2{font-size:92px;color:#f3cd77;margin:10px 0 16px;overflow-wrap:break-word}
+h2{font-size:92px;color:#f3cd77;margin:6px 0 10px;overflow-wrap:break-word}
 .what{font-size:36px;font-weight:600;line-height:1.25}
 .logo{height:100%;max-height:850px;display:grid;place-items:center;border-radius:28px;overflow:hidden;background:var(--c,#fff);position:relative}
 .logo img{position:absolute;inset:28px;width:calc(100% - 56px);height:calc(100% - 56px);object-fit:contain}
@@ -30,7 +30,7 @@ h2{font-size:92px;color:#f3cd77;margin:10px 0 16px;overflow-wrap:break-word}
 .b .panel{grid-template-columns:1fr 690px}.b .left{order:2}.b h2{color:#fff}.b .ty{color:#e9b949}
 .b .pk{display:block}.pk{display:none;position:absolute;right:28px;bottom:20px;width:150px}
 .all{display:grid;grid-template-columns:470px 1fr;gap:52px;align-items:center}
-.all .h{text-align:center}.all .h img{width:430px}.all h1{font-size:68px;white-space:nowrap;color:#f3cd77;margin:26px 0 12px}.all .h p{font-size:34px;line-height:1.25}
+.all .h{text-align:center}.all .h img{width:430px}.all .h .our{width:270px;margin-top:26px}.all h1{font-size:68px;white-space:nowrap;color:#f3cd77;margin:26px 0 12px}.all .h p{font-size:34px;line-height:1.25}
 .b.b h1{color:#fff}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:22px;height:968px}
 .c{border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:#5e3718;min-width:0}
@@ -61,9 +61,9 @@ const S=[
 const logo=([h,n,w,i,o={}])=>o.m?'<div class="logo mensa"><span>Sexy!</span><span>Hallelujah!</span><span>Scheisse!</span></div>':
  i?`<div class="logo${o.f?' full':''}" style="--c:${o.c||'#fff'}"><img src="${i}.jpg?v=2" alt=""></div>`:`<div class="logo txt"><div class="n">${n}</div></div>`;
 const tv=document.getElementById('tv'),$=i=>document.getElementById(i);
-tv.innerHTML=`<section class="s all"><div class="h"><img src="pork.png" alt="Jurassic Pork, Samui Swine Classic XIV"><h1>Thank you!</h1><p>To everyone who supports<br>Swine and our course</p></div>
+tv.innerHTML=`<section class="s all"><div class="h"><img src="pork.png" alt="Jurassic Pork, Samui Swine Classic XIV"><h1>Thank you!</h1><p>To everyone who supports<br>Swine and our course</p><img class="our" src="logo.png?v=2" alt="Samui Disc Golf Thailand"></div>
 <div class="grid">${S.map(s=>`<div class="c">${logo(s)}<b>${s[3]||s[4]?s[1]+'<br>':''}Hole ${s[0]}</b></div>`).join('')}<div class="c"><div class="logo" style="--c:#000"><img src="fl.jpg" alt=""></div><b>First Light DGA<br>Roof</b></div></div></section>`+
-S.map(s=>`<section class="s one"><div class="panel"><div class="left"><div class="badge${s[0].length>1?' two':''}" ${s[0].length>2?'style="font-size:66px"':''}>${s[0]}</div><div><p class="ty">Thank you</p><h2>${s[1]}</h2><p class="what">${s[2]}</p></div><p class="ty" style="font-size:30px">Samui Swine Classic XIV</p></div>${logo(s)}</div><img class="pk" src="pork.png" alt=""></section>`).join('')+
+S.map(s=>`<section class="s one"><div class="panel"><div class="left"><img class="badge" src="logo.png?v=2" alt="Samui Disc Golf Thailand"><div><p class="ty">Thank you</p><h2>${s[1]}</h2><p class="hole">Hole ${s[0]}</p><p class="what">${s[2]}</p></div><p class="ty" style="font-size:30px">Samui Swine Classic XIV</p></div>${logo(s)}</div><img class="pk" src="pork.png" alt=""></section>`).join('')+
 `<section class="s roof"><img src="fl.jpg" alt="First Light DGA"><p>Thank you for the roof over our heads!</p></section>`;
 // One lap = the overview (20 s) + the next 4 sponsors (8 s each) = 52 s.
 // Address options:  ?tv = no buttons, with a margin for the TV edges   ?lap=2 = start on that lap (0, 1, 2 …)
